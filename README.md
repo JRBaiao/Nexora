@@ -19,6 +19,7 @@ Spring Boot REST API, with Stripe Checkout (test mode), MySQL, Docker and a secu
 ## Contents
 
 - [Features](#features)
+- [Order and payment walkthrough](#order-and-payment-walkthrough)
 - [Quick start (Docker)](#quick-start-docker)
 - [Local development](#local-development)
 - [Testing](#testing)
@@ -61,6 +62,31 @@ Spring Boot REST API, with Stripe Checkout (test mode), MySQL, Docker and a secu
 - Role-based access control plus ownership checks on every customer resource (IDOR tests included)
 - Stripe webhooks verified by signature, deduplicated, and checked against the order amount
 - Secrets only from environment variables or AWS Secrets Manager; containers run as non-root
+
+## Order and payment walkthrough
+
+One complete purchase on the local Docker stack (9 December 2026), paid through the real Stripe Checkout
+page in test mode with the test card `4242 4242 4242 4242`. The seeded demo customer bought two
+products. Their order went from `PENDING` to `PAID` once Stripe's payment event arrived.
+
+| 1. Review and place the order | 2. Pay on Stripe Checkout (test mode) | 3. Confirmation |
+| --- | --- | --- |
+| ![Checkout review step with address, delivery, items and the server-calculated total](docs/images/checkout-review.jpg) | ![Stripe-hosted checkout page in sandbox mode with the 4242 test card filled in](docs/images/checkout-stripe.jpg) | ![Thank-you page confirming the order once the payment is verified](docs/images/checkout-confirmed.jpg) |
+
+| 4. Customer's order history | 5. Admin order view |
+| --- | --- |
+| ![Customer order page showing Paid status, a succeeded payment and the order history](docs/images/checkout-order-paid.jpg) | ![Admin order page showing the Stripe payment as succeeded and the timeline entry "Payment confirmed by Stripe"](docs/images/checkout-admin-order.jpg) |
+
+| Step | Result |
+| --- | --- |
+| Order placed (`POST /api/v1/orders`) | `201 Created`, order `NX-261209-2N93K`, status `PENDING`, total $113.00 (free standard shipping) |
+| Stripe Checkout | Payment succeeded: $113.00 USD, `payment_status: paid` |
+| Webhook (`checkout.session.completed`) | `200 OK`: signature verified, amount and currency matched the order |
+| Final state | Order `PAID`, payment `SUCCEEDED`, timeline shows "Payment confirmed by Stripe" |
+
+Stripe can't reach `localhost` without the Stripe CLI, so this run fetched Stripe's own
+`checkout.session.completed` event from the Stripe API. It then signed the event with the endpoint's
+webhook secret and posted it to `/api/v1/payments/webhook`, as `stripe listen` does.
 
 ## Quick start (Docker)
 

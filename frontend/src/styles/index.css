@@ -76,16 +76,17 @@
 
 /*
  * Every text token meets 4.5:1 on canvas, surface and subtle in its theme:
- *   light fg-muted 6.4+, fg-subtle 4.75+, sale 6.0;   dark fg-muted 7.2+, fg-subtle 5.3+, sale 6.8.
+ *   light fg-muted 5.6+, fg-subtle 4.5+, sale 4.9+;   dark fg-muted 7.2+, fg-subtle 5.3+, sale 6.8.
  */
 :root {
-  --nx-canvas: #fafaf9;
-  --nx-surface: #ffffff;
-  --nx-subtle: #f3f3f1;
-  --nx-line: #e6e5e1;
+  /* Warm linen: page, card and hero tones. */
+  --nx-canvas: #f3efe8;
+  --nx-surface: #fbf9f5;
+  --nx-subtle: #e9e3d8;
+  --nx-line: #ded6c5;
   --nx-fg: #15151c;
   --nx-fg-muted: #57575f;
-  --nx-fg-subtle: #6b6b74;
+  --nx-fg-subtle: #65656e;
   --nx-selected-bg: #f1edff;
   --nx-selected-fg: #4622ac;
   --nx-selected-line: #9682ff;
